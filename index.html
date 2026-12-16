@@ -679,71 +679,121 @@
         >Admin portal</a
       >-->
     </footer>
-    <script>
-      // Keep this URL as your deployed Google Apps Script Web App endpoint.
-      const APPS_SCRIPT_URL =
-        "https://script.google.com/macros/s/AKfycbzzdQ8HGpSSJ8dcDRgDwCwUBn2pcQ2lL3bc0KawdzRss85x3CWURB3vxc8lCYTnxKYyWA/exec";
-      const form = document.getElementById("registrationForm"),
-        submitButton = document.getElementById("submitButton"),
-        statusBox = document.getElementById("status");
-      // Five animated banner slides; automatically advance every 8 seconds.
-      const bannerSlides = [...document.querySelectorAll(".hero-slide")],
-        bannerDots = [...document.querySelectorAll(".hero-dot")];
-      let currentBannerSlide = 0,
-        bannerTimer;
-      function showBannerSlide(index) {
-        bannerSlides[currentBannerSlide].classList.remove("active");
-        bannerSlides[currentBannerSlide].setAttribute("aria-hidden", "true");
-        bannerDots[currentBannerSlide].classList.remove("active");
-        bannerDots[currentBannerSlide].setAttribute("aria-pressed", "false");
-        currentBannerSlide = index;
-        bannerSlides[currentBannerSlide].classList.add("active");
-        bannerSlides[currentBannerSlide].setAttribute("aria-hidden", "false");
-        bannerDots[currentBannerSlide].classList.add("active");
-        bannerDots[currentBannerSlide].setAttribute("aria-pressed", "true");
-      }
-      function startBannerRotation() {
-        clearInterval(bannerTimer);
-        bannerTimer = setInterval(
-          () => showBannerSlide((currentBannerSlide + 1) % bannerSlides.length),
-          8000,
-        );
-      }
-      bannerDots.forEach((dot, index) =>
-        dot.addEventListener("click", () => {
-          showBannerSlide(index);
-          startBannerRotation();
-        }),
-      );
+   
+<script>
+  // Google Apps Script endpoint
+  const APPS_SCRIPT_URL =
+    "https://script.google.com/macros/s/AKfycbzzdQ8HGpSSJ8dcDRgDwCwUBn2pcQ2lL3bc0KawdzRss85x3CWURB3vxc8lCYTnxKYyWA/exec";
+
+  const form = document.getElementById("registrationForm");
+  const submitButton = document.getElementById("submitButton");
+  const statusBox = document.getElementById("status");
+
+  // Five animated banner slides: change every 8 seconds
+  const bannerSlides = [...document.querySelectorAll(".hero-slide")];
+  const bannerDots = [...document.querySelectorAll(".hero-dot")];
+
+  let currentBannerSlide = 0;
+  let bannerTimer;
+
+  function showBannerSlide(index) {
+    if (!bannerSlides.length || !bannerDots.length) return;
+
+    bannerSlides[currentBannerSlide].classList.remove("active");
+    bannerSlides[currentBannerSlide].setAttribute("aria-hidden", "true");
+    bannerDots[currentBannerSlide].classList.remove("active");
+    bannerDots[currentBannerSlide].setAttribute("aria-pressed", "false");
+
+    currentBannerSlide = index;
+
+    bannerSlides[currentBannerSlide].classList.add("active");
+    bannerSlides[currentBannerSlide].setAttribute("aria-hidden", "false");
+    bannerDots[currentBannerSlide].classList.add("active");
+    bannerDots[currentBannerSlide].setAttribute("aria-pressed", "true");
+  }
+
+  function startBannerRotation() {
+    if (!bannerSlides.length || !bannerDots.length) return;
+
+    clearInterval(bannerTimer);
+    bannerTimer = setInterval(() => {
+      showBannerSlide((currentBannerSlide + 1) % bannerSlides.length);
+    }, 8000);
+  }
+
+  bannerDots.forEach((dot, index) => {
+    dot.addEventListener("click", () => {
+      showBannerSlide(index);
       startBannerRotation();
-      form.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        if (!form.reportValidity()) return;
-        const payload = Object.fromEntries(new FormData(form).entries());
-        submitButton.disabled = true;
-        submitButton.textContent = "Sending registration...";
-        statusBox.className = "";
-        statusBox.style.display = "none";
-        try {
-          await fetch(APPS_SCRIPT_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload),
-          });
-          statusBox.className = "success";
-          statusBox.textContent =
-            "Your registration has been sent. This page cannot verify the server response. Please contact ECCIMA if you do not receive confirmation.";
-          form.reset();
-        } catch (error) {
-          statusBox.className = "error";
-          statusBox.textContent =
-            "We could not send your registration. Check your internet connection and try again.";
-        } finally {
-          submitButton.disabled = false;
-          submitButton.textContent = "Submit registration";
-        }
+    });
+  });
+
+  startBannerRotation();
+
+  // Registration submission
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!form.reportValidity()) return;
+
+    const payload = Object.fromEntries(new FormData(form).entries());
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Sending registration...";
+
+    statusBox.className = "";
+    statusBox.style.display = "none";
+
+    try {
+      await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(payload)
       });
-    </script>
+
+      // Thank-you message
+      statusBox.className = "success";
+      statusBox.textContent =
+        "THANK YOU FOR FILLING OUT THE ENUGU INTERNATIONAL TRADE FAIR REGISTRATION FORM! We appreciate your interest in the 12th–22nd March 2027 Trade Fair.";
+
+      statusBox.style.display = "block";
+
+      // Ask if the visitor wants another registration
+      const anotherResponse = confirm(
+        "Thank you for registering! Would you like to fill another registration form?"
+      );
+
+      if (anotherResponse) {
+        form.reset();
+
+        statusBox.textContent =
+          "Please fill in the form again to register another participant.";
+
+        window.scrollTo({
+          top: 0,
+          behavior: "smooth"
+        });
+      } else {
+        statusBox.textContent =
+          "Thank you for registering! We look forward to welcoming you to the Enugu International Trade Fair. GROW LOCAL. SCALE GLOBAL.";
+
+        form.reset();
+      }
+
+    } catch (error) {
+      statusBox.className = "error";
+      statusBox.textContent =
+        "We could not send your registration. Please check your internet connection and try again.";
+      statusBox.style.display = "block";
+
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = "Submit registration";
+    }
+  });
+</script>
   </body>
 </html>
